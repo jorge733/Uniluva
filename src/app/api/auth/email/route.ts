@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { authEmail } from "@/lib/email/auth-emails";
 import { sendEmail } from "@/lib/email/resend";
 import { verifyWebhook } from "@/lib/email/webhook";
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
     const ts = Number(req.headers.get("webhook-timestamp"));
     const debug = {
       secretLen: secret.length,
+      secretSha: createHash("sha256").update(secret).digest("hex").slice(0, 8),
       secretPrefix: secret.slice(0, 9),
       secretHasSpace: /\s/.test(secret),
       hasId: !!req.headers.get("webhook-id"),
