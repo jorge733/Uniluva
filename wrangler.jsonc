@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "uniluva",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+  "placement": { "mode": "smart" },
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://www.uniluva.com"
+  },
+  "triggers": {
+    // Resumen diario "Tu día en Uniluva" (antes Vercel Cron): 11:00 UTC todos los días.
+    "crons": ["0 11 * * *"]
+  }
+  // Secretos (no van aquí): wrangler secret put RESEND_API_KEY | SEND_EMAIL_HOOK_SECRET | CRON_SECRET
+}

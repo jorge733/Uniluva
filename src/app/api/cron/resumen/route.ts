@@ -6,7 +6,7 @@ import { sendEmail } from "@/lib/email/resend";
 
 export const maxDuration = 60;
 
-// Resumen diario "Tu día en Uniluva". Lo llama Vercel Cron cada mañana (ver vercel.json).
+// Resumen diario "Tu día en Uniluva". Lo llama el Cron Trigger de Cloudflare cada mañana (ver wrangler.jsonc y worker.ts).
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {

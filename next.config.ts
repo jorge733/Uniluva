@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     },
   },
   experimental: {
-    // Permite subir liquidaciones, actas y comprobantes de hasta 4 MB (límite de Vercel: 4,5 MB por request).
+    // Permite subir liquidaciones, actas y comprobantes de hasta 4 MB (margen de seguridad; Cloudflare admite más).
     serverActions: { bodySizeLimit: "4.5mb" },
   },
   async headers() {

@@ -12,7 +12,7 @@ Uniluva es una agenda donde cada actividad tiene **quién se encargue**, nadie c
 - **Hoy.** La pantalla principal junta lo tuyo con lo que te toca en cada familia, más lo que tu familia necesita (relevos abiertos y actividades sin responsable). Se puede filtrar por *Todo*, *Solo yo* o una familia.
 - **¿Quién lo ve?** Una sola pregunta al agregar o editar: *Solo yo* (va a tu agenda personal), *la familia* (con responsable) u *Ocupado* (la familia ve el bloque sin detalles). Quien creó una actividad puede cambiarla de lugar.
 - **Familia.** Resumen del día de toda la familia, calendario, relevos, balance e integrantes.
-- **Resumen diario por correo.** Cada mañana, "Tu día en Uniluva" con lo que te toca y los relevos abiertos (Vercel Cron + Resend). Se desactiva con un clic.
+- **Resumen diario por correo.** Cada mañana, "Tu día en Uniluva" con lo que te toca y los relevos abiertos (Cloudflare Cron Trigger + Resend). Se desactiva con un clic.
 - **Avisos de cambios por correo.** Cuando alguien agrega o cambia una actividad familiar, el resto de la familia recibe un correo con lo nuevo (o con qué cambió). Nunca lo privado ni lo "ocupado". Se desactiva desde Mi perfil o con un clic en el correo.
 - **Avisos de relevo por correo.** Cuando alguien pide relevo, se avisa a la familia; cuando alguien lo toma, se avisa a quien lo pidió.
 - **Invitados por correo.** A cualquier actividad se puede invitar por correo a personas de fuera (sin cuenta). Reciben la invitación con un enlace para verla y agregarla a su calendario, y un aviso si cambia o se cancela. También se puede crear un enlace de invitación para compartir por WhatsApp: quien lo abre ve la actividad y puede dejar su correo para recibir los avisos.
@@ -22,7 +22,7 @@ Uniluva es una agenda donde cada actividad tiene **quién se encargue**, nadie c
 
 - Next.js 16 (App Router, Server Actions) + TypeScript + Tailwind CSS 4
 - Supabase: Postgres con RLS y Auth (enlace mágico por correo)
-- Vercel (región São Paulo)
+- Cloudflare Workers (vía OpenNext, `@opennextjs/cloudflare`)
 
 ## Puesta en marcha
 
@@ -31,7 +31,7 @@ Uniluva es una agenda donde cada actividad tiene **quién se encargue**, nadie c
    (muestra el valor para la variable `CRON_SECRET`), `20261126000000_avisos_eventos.sql`, `20261127000000_invitados.sql`, `20261128000000_avisos_relevos.sql`, `20261129000000_enlace_invitacion.sql` y `20261130000000_repeticion_personalizada.sql`.
    (Si el proyecto tenía la versión anterior de comunidades, el primero la elimina.)
 2. En **Authentication → URL Configuration**, agrega como Redirect URLs `https://www.uniluva.com/auth/confirm`,
-   `https://*.vercel.app/auth/confirm` y `http://localhost:3000/auth/confirm`.
+   `https://*.workers.dev/auth/confirm` y `http://localhost:3000/auth/confirm`.
 3. Ejecuta:
 
 ```bash
@@ -45,13 +45,27 @@ La URL y la clave *publishable* de Supabase vienen por defecto en `src/lib/supab
 las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` las reemplazan si existen.
 `NEXT_PUBLIC_SITE_URL` define el dominio de los enlaces de invitación y de calendario.
 
-Variables secretas en Vercel (nunca en el repositorio):
+Variables secretas en Cloudflare (`npx wrangler secret put NOMBRE`; nunca en el repositorio):
 
 | Variable | Para qué |
 |---|---|
 | `RESEND_API_KEY` | Enviar correos con Resend |
 | `SEND_EMAIL_HOOK_SECRET` | Verificar el Send Email Hook de Supabase (correos de ingreso) |
 | `CRON_SECRET` | Autorizar el resumen diario (`/api/cron/resumen`) y los avisos de cambios |
+
+## Despliegue en Cloudflare
+
+```bash
+npx wrangler login
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put SEND_EMAIL_HOOK_SECRET
+npx wrangler secret put CRON_SECRET
+npm run deploy:cf     # build con OpenNext + deploy
+npm run preview:cf    # prueba local en workerd (usa .dev.vars)
+```
+
+El resumen diario corre con un Cron Trigger (`wrangler.jsonc`, 11:00 UTC) que llama a `/api/cron/resumen`.
+Luego, en Workers → uniluva → Settings → Domains, conecta `www.uniluva.com`.
 
 ## Estructura
 

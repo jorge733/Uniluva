@@ -1,0 +1,4 @@
+# Copia a .dev.vars para `npm run preview:cf` (no se sube al repo).
+RESEND_API_KEY=
+SEND_EMAIL_HOOK_SECRET=
+CRON_SECRET=
