@@ -27,15 +27,17 @@ export async function POST(req: Request) {
   if (!verifyWebhook(body, req.headers, secret)) {
     // Diagnóstico sin exponer el secreto: solo forma y cabeceras recibidas.
     const ts = Number(req.headers.get("webhook-timestamp"));
-    console.error("auth-email: firma no válida", {
+    const debug = {
       secretLen: secret.length,
       secretPrefix: secret.slice(0, 9),
       secretHasSpace: /\s/.test(secret),
       hasId: !!req.headers.get("webhook-id"),
       hasSig: !!req.headers.get("webhook-signature"),
       skewSec: Number.isFinite(ts) ? Math.round(Date.now() / 1000 - ts) : null,
-    });
-    return fail(401, "Firma no válida");
+    };
+    console.error("auth-email: firma no válida", debug);
+    // TEMPORAL: quitar tras diagnosticar.
+    return Response.json({ error: { http_code: 401, message: "Firma no válida" }, debug }, { status: 401 });
   }
 
   let payload: HookPayload;
